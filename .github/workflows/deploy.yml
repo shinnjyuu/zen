@@ -1,0 +1,97 @@
+name: Deploy Zen
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: zen-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build public bundle and pack release archive
+        id: pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          node build.mjs
+
+          release="zen-${GITHUB_SHA::12}-${GITHUB_RUN_NUMBER}"
+          stage="$(mktemp -d)"
+          archive="/tmp/${release}.tgz"
+          mkdir -p "${stage}/课程"
+
+          mapfile -t slugs < <(node -e "const c=JSON.parse(require('fs').readFileSync('dist/courses.json','utf8')); if(!c.length) process.exit(1); for(const x of c) console.log(x.slug)")
+          for slug in "${slugs[@]}"; do
+            cp -R "dist/${slug}" "${stage}/课程/${slug}"
+          done
+
+          tar -czf "${archive}" \
+            .dockerignore Dockerfile compose.yaml nginx.conf build.mjs \
+            -C dist index.html assets \
+            -C "${stage}" 课程
+          rm -rf "${stage}"
+
+          if tar -tzf "${archive}" | grep -E 'notes\.json|\.md$|speaker\.html|\.env'; then
+            echo "Private or unexpected file detected in release archive!"
+            exit 1
+          fi
+
+          digest="$(sha256sum "${archive}" | awk '{print $1}')"
+          echo "release=${release}" >> "$GITHUB_OUTPUT"
+          echo "archive=${archive}" >> "$GITHUB_OUTPUT"
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload and deploy via Docker Compose
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          RELEASE: ${{ steps.pack.outputs.release }}
+          ARCHIVE: ${{ steps.pack.outputs.archive }}
+          DIGEST: ${{ steps.pack.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${DEPLOY_SSH_KEY}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${PORT}" -H "${DEPLOY_HOST}" >> ~/.ssh/known_hosts 2>/dev/null
+
+          scp -i ~/.ssh/deploy_key -P "${PORT}" -o BatchMode=yes \
+            "${ARCHIVE}" "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${RELEASE}.tgz"
+
+          ssh -i ~/.ssh/deploy_key -p "${PORT}" -o BatchMode=yes \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "RELEASE='${RELEASE}' DIGEST='${DIGEST}' bash -s" <<'EOF'
+          set -euo pipefail
+          echo "${DIGEST}  /tmp/${RELEASE}.tgz" | sha256sum -c -
+          mkdir -p "/opt/zen/releases/${RELEASE}"
+          cd "/opt/zen/releases/${RELEASE}"
+          tar xzf "/tmp/${RELEASE}.tgz"
+          docker compose -p zen up -d --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:14420/courses.json >/dev/null
+          notes_code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:14420/modern/notes.json)"
+          test "${notes_code}" = "404"
+          ln -sfnT "$PWD" /opt/zen/current
+          rm -f "/tmp/${RELEASE}.tgz"
+          echo "Deployed ${RELEASE} successfully."
+          EOF

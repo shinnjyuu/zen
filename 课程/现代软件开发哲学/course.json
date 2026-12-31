@@ -1,0 +1,10 @@
+{
+  "slug": "modern",
+  "order": 1,
+  "title": "现代软件开发哲学",
+  "lines": ["现代软件", "开发哲学"],
+  "description": "AI 时代，架构越现代，AI 幻觉越少。",
+  "minutes": 60,
+  "style": "demos.css",
+  "art": "workstation.svg"
+}

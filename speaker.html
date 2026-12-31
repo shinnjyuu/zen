@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zen · 讲者窗口</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:26px 4vw;max-width:1050px;background:#c0c0c0;color:#111;font:17px/1.7 'Microsoft YaHei',sans-serif}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{padding:8px 12px;background:#000080;color:white}
+#progress{margin-right:auto}
+time{font:24px monospace;font-variant-numeric:tabular-nums;color:#fff}
+button{background:#c0c0c0;color:black;padding:8px 14px;border:0;box-shadow:inset -1px -1px black,inset 1px 1px white,inset -2px -2px gray;cursor:pointer;font:inherit}
+button:active{box-shadow:inset 1px 1px black,inset -1px -1px white}
+small{color:white}
+h1{font-size:28px;line-height:1.4;margin:1em 0 .6em;font-weight:bold;color:#000080}
+p{background:#fff;padding:15px 20px;box-shadow:inset 1px 1px black,1px 1px white;white-space:pre-line;font-size:clamp(17px,2.05vw,24px)}
+aside{color:#000080;border-left:2px solid;padding-left:16px;margin:20px 0}
+nav button{color:#000080}
+footer{border-top:1px solid #43534e;margin-top:1em;padding-top:1em}
+#next{flex:1}
+#clock.over{color:#ffc58e}
+</style>
+<header>
+  <div id="progress">连接投影窗口…</div>
+  <small id="plan"></small>
+  <time id="clock">00:00</time>
+  <button id="timer">开始计时</button><button id="reset">归零</button>
+</header>
+<h1></h1><p></p><aside></aside><nav></nav>
+<footer>
+  <div id="next"></div>
+  <button data-cmd="prev">← 上一页</button>
+  <button data-cmd="next">下一页 →</button>
+</footer>
+<script type="module">
+const $ = s=>document.querySelector(s)
+let started=0,elapsed=0,limit=0,base,notes
+function tick(){
+  const seconds=Math.floor((elapsed+(started?Date.now()-started:0))/1000)
+  $('#clock').textContent=[Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':')
+  $('#clock').classList.toggle('over',seconds>=limit*60)
+  if(!opener||opener.closed) $('#progress').textContent='投影窗口已关闭，请从本地课件重新按 P'
+}
+$('#timer').onclick=()=>{
+  if(started){elapsed+=Date.now()-started;started=0}else started=Date.now()
+  $('#timer').textContent=started?'暂停':'开始计时'
+  tick()
+}
+$('#reset').onclick=()=>{elapsed=0;started=0;$('#timer').textContent='开始计时';tick()}
+setInterval(tick,500)
+const send=data=>opener?.postMessage(data,location.origin)
+window.onmessage=async e=>{
+  if(e.origin!==location.origin||e.source!==opener) return
+  const d=e.data
+  if(!d.page) return
+  if(base!==d.base){
+    base=d.base
+    notes=fetch(base+'notes.json').then(r=>r.json())
+  }
+  const n=(await notes)[d.page-1]
+  limit=d.until
+  $('#progress').textContent=d.chapter+'　'+d.page+' / '+d.count
+  $('#plan').textContent='本章计划在第 '+d.until+' 分钟结束'
+  $('h1').textContent=d.title
+  $('p').textContent=n.talk
+  $('aside').textContent=n.cue
+  $('#next').textContent=d.next?'下一页　'+d.next:'已到最后一页'
+  $('nav').replaceChildren(...d.controls.map(([text],i)=>{
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>send({step:i})
+    return b
+  }))
+  $('[data-cmd=prev]').disabled=d.page===1
+  $('[data-cmd=next]').disabled=d.page===d.count
+}
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>send(b.dataset.cmd))
+onkeydown=e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'||(e.key===' '&&e.target===document.body)){
+    e.preventDefault();send(e.key==='ArrowLeft'?'prev':'next')
+  }
+}
+send('sync')
+</script>
+</html>

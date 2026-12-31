@@ -1,0 +1,11 @@
+services:
+  zen:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ZEN_PORT:-14420}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/courses.json"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

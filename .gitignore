@@ -1,0 +1,9 @@
+/dist/
+/.qa/
+/dist-presenter/
+/.zen-build-*/
+.env
+.env.*
+**/notes.json
+**/讲稿.md
+**/lesson.md

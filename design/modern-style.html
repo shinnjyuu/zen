@@ -1,0 +1,461 @@
+<!doctype html>
+<!--
+  《现代软件开发哲学》视觉样张 v2 · 参考 D:\project\resume 的「白场克莱因蓝平面构成」
+  语法：白底 + 墨黑 + 克莱因蓝实色块；1-bit 网点/排线；巨型出血页码；取景框局部反色；
+        等宽小字图注；右侧章节窄目录（当前项向左展开，黑底 + 红色斜条）。
+  六页：01 封面 / 06 四道 / 18 六入口 / 27 蓝绿 / 37 揭晓 / 50 收尾
+  操作：← → 空格翻页，#18 直链，页内按钮演示交互。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>视觉样张 v2 · 现代软件开发哲学</title>
+<style>
+@font-face{font-family:Chakra;src:url(fonts/chakra-petch-bold.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Chakra;src:url(fonts/chakra-petch-bold-italic.woff2) format("woff2");font-weight:700;font-style:italic}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans.woff2) format("woff2");font-weight:100 700}
+@font-face{font-family:Mono;src:url(fonts/ibm-plex-mono.woff2) format("woff2");font-weight:400 700}
+
+/* ===== 令牌：照抄，不新增颜色 ===== */
+:root{
+  --ground:#fafafc; --ink:#090b10; --ink-soft:#3d4556;
+  --klein:#002bff; --klein-mid:#0066ff;
+  --crimson:#ff1a35;                 /* 只用于目录斜条、取景框角标、状态点，面积 < 2% */
+  --rule:rgba(9,11,16,.14); --hair:rgba(9,11,16,.08);
+  --cn:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --sans:Plex,var(--cn); --mono:Mono,var(--cn); --display:Chakra,Plex,var(--cn);
+  --u:min(1vw,1.78vh);               /* 投影缩放单位 */
+  --edge:calc(var(--u)*6); --rail:calc(var(--u)*6.4);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--ground);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{font:400 max(16px,calc(var(--u)*1.5))/1.65 var(--sans)}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;cursor:pointer}
+::selection{color:#fff;background:var(--klein)}
+.app{height:100dvh;display:grid;grid-template-rows:clamp(44px,calc(var(--u)*3.6),64px) minmax(0,1fr) clamp(38px,calc(var(--u)*2.9),54px)}
+
+/* ===== 顶栏 / 底栏：等宽小字 + 发丝线 ===== */
+.top,.foot{display:flex;align-items:center;justify-content:space-between;padding:0 2.4vw;font:max(13px,calc(var(--u)*.95))/1.3 var(--mono)}
+.top{border-bottom:1px solid var(--rule)}
+.mark{display:flex;align-items:center;gap:18px}
+.mark strong{font:700 calc(var(--u)*1.7)/1 var(--display);letter-spacing:-.03em}
+.mark strong i{color:var(--klein);font-style:italic}
+.mark span{padding-left:18px;border-left:1px solid var(--rule);color:var(--ink-soft);font-family:var(--sans)}
+.tools{display:flex;height:100%}
+.tools button{border-left:1px solid var(--rule);padding:0 1.2em;font-weight:600;font-family:var(--sans)}
+.tools button:after{content:" ↘";color:var(--klein);font-family:var(--mono)}
+.foot{border-top:1px solid var(--rule);color:var(--ink-soft);position:relative}
+.foot nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:2em;color:var(--ink);white-space:nowrap}
+.foot nav b{color:var(--klein);font-weight:400}
+.foot nav button{font-weight:600}
+.live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--crimson);margin:0 6px 2px 0}
+
+/* ===== 舞台：巨型出血页码 + 套准十字 ===== */
+main{position:relative;overflow:hidden;isolation:isolate}
+main:before,main:after{content:"";position:absolute;left:2.4vw;width:23px;height:23px;background:linear-gradient(var(--hair),var(--hair)) center/1px 100% no-repeat,linear-gradient(var(--hair),var(--hair)) center/100% 1px no-repeat}
+main:before{top:4%}main:after{bottom:4%}
+.bleed{position:absolute;inset:0;z-index:-2;pointer-events:none;user-select:none;white-space:nowrap;color:rgba(9,11,16,.045);-webkit-text-stroke:1px rgba(0,43,255,.14);font:italic 700 calc(var(--u)*22)/.86 var(--display);letter-spacing:-.055em}
+.bleed b,.bleed span{position:absolute}
+.bleed b{top:-.19em;left:calc(var(--edge) - .1em)}
+.bleed span{right:calc(var(--rail) - .12em);bottom:-.2em;font-size:.8em;letter-spacing:-.035em}
+
+.slide{position:absolute;inset:0 var(--rail) 0 0;display:none;grid-template-columns:minmax(0,45%) minmax(0,1fr)}
+.slide.on{display:grid;animation:in .45s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+/* ===== 左栏编辑区 ===== */
+.sheet{display:flex;flex-direction:column;justify-content:center;padding:0 calc(var(--u)*2) 0 var(--edge);min-height:0;overflow:auto}
+.edition{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:max(13px,calc(var(--u)*.95))/1.45 var(--mono);color:var(--ink-soft)}
+.edition b{background:var(--klein);color:#fff;letter-spacing:.11em;padding:.3em .8em;font:700 1.05em var(--display)}
+h1,h2{font:800 calc(var(--u)*4)/1.2 var(--sans);letter-spacing:-.01em;text-wrap:balance;position:relative;margin:calc(var(--u)*1.4) 0;padding-bottom:calc(var(--u)*1.4);white-space:pre-line}
+h1{font-size:calc(var(--u)*5.6);letter-spacing:.02em}
+h1:after,h2:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:linear-gradient(var(--klein),var(--klein)) left/84px 3px no-repeat,linear-gradient(var(--ink),var(--ink)) right center/calc(100% - 89px) 1px no-repeat}
+.alias{font:max(14px,calc(var(--u)*1.05))/1.55 var(--mono);color:var(--ink-soft)}
+.role{margin:calc(var(--u)*2) 0 calc(var(--u)*.8);font-size:calc(var(--u)*2.1);font-weight:750;line-height:1.35}
+.sheet p{color:var(--ink-soft);text-wrap:pretty}
+.sheet p.say{margin-top:calc(var(--u)*1.6);color:var(--ink);font-weight:600}
+.stats{display:flex;gap:calc(var(--u)*3);margin:calc(var(--u)*2.2) 0}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats div+div{border-left:1px solid var(--rule);padding-left:calc(var(--u)*3)}
+.stats dt{font:max(13px,calc(var(--u)*.95)) var(--mono);color:var(--ink-soft)}
+.stats dd{margin:0 0 4px;color:var(--klein);font:700 calc(var(--u)*3)/1.05 var(--display);letter-spacing:-.04em}
+.tags{display:flex;flex-wrap:wrap;gap:.4em 1.6em;margin:calc(var(--u)*1.6) 0;padding:0;list-style:none;font-weight:600}
+.tags li{position:relative;padding-left:1.1em}
+.tags li:before,.points li:before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:.55em;background:var(--klein);transform:skew(-23deg)}
+/* 编号列表：选中 = 克莱因蓝整行反白 */
+.modules{margin:calc(var(--u)*1.6) 0;border-top:1px solid var(--ink)}
+.modules>*{display:grid;grid-template-columns:2.4em 1fr auto;gap:.8em;align-items:baseline;width:100%;text-align:left;padding:.5em .4em;border-bottom:1px solid var(--rule);transition:background .25s,color .25s,opacity .25s}
+.modules b{color:var(--klein);font:700 1em var(--display)}
+.modules em{font-style:normal;color:var(--ink-soft);font-size:.82em}
+.modules .sel,.modules .cur{background:var(--klein);color:#fff}
+.modules .sel b,.modules .sel em,.modules .cur b,.modules .cur em{color:#fff}
+.modules.pick>:not(.sel){opacity:.3}
+.modules .done{color:var(--ink-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:calc(var(--u)*1.8)}
+.actions button{display:flex;align-items:center;gap:1.4em;border:1px solid var(--ink);min-height:44px;padding:.55em 1.1em;font-weight:600;font-size:.9em}
+.actions .primary{background:var(--klein);border-color:var(--klein);color:#fff}
+.actions button:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.hint{margin-top:.8em;font:max(13px,calc(var(--u)*.95)) var(--mono);color:var(--ink-soft)}
+.later{display:none}
+.revealed .later{display:block;animation:in .5s}
+.revealed .before{display:none}
+
+/* ===== 右侧海报 ===== */
+.plate{position:relative;margin:0;min-width:0;min-height:0}
+.plate svg{position:absolute;inset:3% 2% 4%;width:96%;height:93%}
+.plate figcaption{position:absolute;left:4%;bottom:5%;font:max(13px,calc(var(--u)*.95)) var(--mono);border:1px solid var(--ink);background:var(--ground);padding:.35em .8em}
+.plate figcaption:before{content:"✚ ";color:var(--klein)}
+.plate .count{position:absolute;right:4%;bottom:5.6%;font:max(13px,calc(var(--u)*.95)) var(--mono);color:var(--klein)}
+svg text{font-family:var(--sans)}
+svg .mono{font-family:var(--mono)}
+svg .disp{font-family:var(--display);font-style:italic;font-weight:700;letter-spacing:-.04em}
+.k{fill:var(--klein)}.i{fill:var(--ink)}.w{fill:var(--ground)}.cr{fill:var(--crimson)}
+.sk,.si,.sm,.sw{fill:none}.sk{stroke:var(--klein)}.si{stroke:var(--ink)}.sm{stroke:var(--klein-mid)}.sw{stroke:var(--ground)}
+svg *{transition:opacity .5s,fill .4s,stroke .4s}
+
+/* 06 四道 */
+.way .box{fill:var(--ground);stroke:var(--ink);stroke-width:1.2}
+.way .neg{opacity:0}
+.way.sel .box{fill:var(--klein);stroke:var(--klein)}
+.way.sel .pos{opacity:0}.way.sel .neg{opacity:1}
+.way.sel text{fill:var(--ground)}
+.ways.pick .way:not(.sel){opacity:.22}
+/* 18 汇聚 */
+.wire{fill:none;stroke:var(--ink);stroke-width:1;opacity:.45}
+.revealed .wire{stroke:var(--klein);stroke-width:2.4;opacity:1}
+.post{opacity:0}
+.revealed .post{opacity:1}.revealed .pre{opacity:0}
+.revealed .resbox{fill:var(--klein);stroke:var(--klein);stroke-dasharray:none}
+.revealed .bigk{fill:var(--klein)}
+/* 27 蓝绿：虚线 = 未部署，网点 = 待命，实色 = 接流量 */
+.lane .box{fill:var(--ground);stroke:var(--ink);stroke-width:1.2;stroke-dasharray:7 7}
+.lane .tex{opacity:0}
+.lane.up .box{stroke-dasharray:none}.lane.up .tex{opacity:1}
+.lane.live .tex{opacity:0}.lane.live text{fill:var(--ground)}
+.lane.blue.live .box{fill:var(--klein);stroke:var(--klein);stroke-dasharray:none}
+.lane.green.live .box{fill:var(--ink);stroke:var(--ink);stroke-dasharray:none}
+.pulse{opacity:0;offset-rotate:0deg;animation:run 1.5s linear infinite}
+@keyframes run{from{offset-distance:0%}to{offset-distance:100%}}
+[data-live=b] .pb,[data-live=g] .pg{opacity:1}
+[data-live=b] .wb,[data-live=g] .wg{stroke:var(--klein);stroke-width:2.6;opacity:1}
+#rb{opacity:0}[data-rb] #rb{opacity:1}
+
+/* ===== 右侧章节目录 ===== */
+.ledger{position:absolute;inset:0 0 0 auto;width:var(--rail);display:grid;grid-template-rows:repeat(6,1fr);border-left:1px solid var(--rule);z-index:2}
+.ledger button{display:flex;align-items:center;justify-content:center;gap:7px;position:relative;font:max(13px,calc(var(--u)*.9))/1.25 var(--mono);background:var(--ground);color:var(--ink-soft)}
+.ledger button+button{border-top:1px solid var(--rule)}
+.ledger button:not([aria-current]):hover{background:var(--klein);color:#fff}
+.ledger span,.ledger small{display:none}
+.ledger [aria-current]{background:var(--ink);color:#fff;margin-left:calc(var(--rail) - var(--u)*21);padding:0 12px 0 22px;gap:16px;justify-content:flex-start;border:0;z-index:1}
+.ledger [aria-current]:before{content:"";position:absolute;left:-6px;inset-block:0;width:10px;transform:skew(-13deg);background:var(--crimson);box-shadow:6px 0 var(--ink)}
+.ledger [aria-current] b{font:italic 700 calc(var(--u)*3.6)/1 var(--display);letter-spacing:-.05em}
+.ledger [aria-current] em{display:none}
+.ledger [aria-current] span{display:block;font:700 max(14px,calc(var(--u)*1.1))/1.2 var(--sans);text-align:left}
+.ledger [aria-current] small{display:block;font:400 max(13px,calc(var(--u)*.9))/1.25 var(--sans);color:#e2e6ff;margin-top:4px}
+.ledger em{font-style:normal}
+
+/* ===== 手机竖屏：上文下图，目录收起 ===== */
+@media (orientation:portrait){
+  :root{--u:2.3vw;--edge:6vw;--rail:0px}
+  .ledger,.tools,.foot>span{display:none}
+  .slide{grid-template-columns:1fr;grid-template-rows:auto minmax(34vh,1fr);overflow:auto}
+  .sheet{justify-content:flex-start;padding:5vh 6vw 2vh;overflow:visible}
+  .plate svg{position:relative;inset:auto;width:100%;height:100%}
+  .bleed{font-size:40vw}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- 网点、排线图案：0 = 墨印在白上，1 = 白印在蓝上，K = 蓝印在白上 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="fine0" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".75" fill="#090b10"/></pattern>
+  <pattern id="dots0" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.35" fill="#090b10"/></pattern>
+  <pattern id="shade0" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.3" fill="#090b10"/></pattern>
+  <pattern id="hatch0" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1l2-2M0 6L6 0M5 7l2-2" stroke="#090b10" stroke-width="1.2"/></pattern>
+  <pattern id="dots1" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.35" fill="#fafafc"/></pattern>
+  <pattern id="shade1" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.3" fill="#fafafc"/></pattern>
+  <pattern id="hatch1" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1l2-2M0 6L6 0M5 7l2-2" stroke="#fafafc" stroke-width="1.2"/></pattern>
+  <pattern id="dotsK" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#002bff"/></pattern>
+  <path id="star" d="M0-34C5-5 5-5 34 0C5 5 5 5 0 34C-5 5-5 5-34 0C-5-5-5-5 0-34Z"/>
+</defs></svg>
+
+<div class="app">
+<header class="top">
+  <div class="mark"><strong>ZEN<i>/</i></strong><span>现代软件开发哲学</span></div>
+  <div class="tools"><button>全部课程</button><button>章节目录</button><button>全屏</button></div>
+</header>
+
+<main>
+  <div class="bleed" aria-hidden="true"><b id="bleedNo">01</b><span id="bleedWord">ZEN</span></div>
+
+  <!-- ========== 01 封面 ========== -->
+  <section class="slide" id="s1" data-ch="0" data-word="MODERN">
+    <div class="sheet">
+      <div class="edition"><b>LESSON 01</b>研发部现场分享 · 产品与开发</div>
+      <h1>现代软件
+开发哲学</h1>
+      <div class="alias">MODERN SOFTWARE / 60 MIN / 讲师现场</div>
+      <p class="role">当代码不再昂贵，什么才是昂贵的？</p>
+      <p>开评审会时我常说“这个做法不现代”。今天把欠大家的解释补上。</p>
+      <dl class="stats"><div><dt>分钟</dt><dd>60</dd></div><div><dt>页</dt><dd>50</dd></div><div><dt>章</dt><dd>6</dd></div></dl>
+      <div class="actions"><button class="primary" data-go="1">01 / 序章 <span>→</span></button><button>章节目录</button></div>
+    </div>
+    <figure class="plate">
+      <svg viewBox="0 0 800 800" aria-hidden="true">
+        <text x="110" y="88" class="mono k" font-size="16">FIG_01</text>
+        <path class="si" opacity=".35" d="M400 40V770M40 400H770" stroke-dasharray="2 7"/>
+        <path class="si" d="M108 120h24M120 108v24M668 120h24M680 108v24M108 700h24M120 688v24M668 700h24M680 688v24"/>
+        <circle cx="400" cy="380" r="345" class="sm" stroke-width="1.2"/>
+        <ellipse cx="400" cy="410" rx="400" ry="100" transform="rotate(-24 400 410)" class="sk" stroke-width="2.2"/>
+        <ellipse cx="400" cy="410" rx="365" ry="84" transform="rotate(-24 400 410)" class="sm" stroke-dasharray="3 6"/>
+        <clipPath id="c1s"><circle cx="390" cy="355" r="215"/></clipPath>
+        <g clip-path="url(#c1s)">
+          <rect x="150" y="120" width="480" height="480" fill="url(#fine0)"/>
+          <circle cx="480" cy="440" r="245" fill="url(#dots0)"/>
+          <circle cx="545" cy="505" r="215" fill="url(#shade0)"/>
+          <g class="si" stroke-width=".7" opacity=".5"><ellipse cx="390" cy="355" rx="215" ry="70"/><ellipse cx="390" cy="355" rx="215" ry="150"/><ellipse cx="390" cy="355" rx="80" ry="215"/><ellipse cx="390" cy="355" rx="160" ry="215"/></g>
+        </g>
+        <circle cx="390" cy="355" r="215" class="si" stroke-width="1.4"/>
+        <g id="bricks"><rect x="150" y="540" width="40" height="60"/><rect x="195" y="500" width="30" height="100"/><rect x="230" y="520" width="50" height="80"/><rect x="285" y="465" width="28" height="135"/><rect x="318" y="510" width="44" height="90"/><rect x="367" y="445" width="36" height="155"/><rect x="408" y="490" width="50" height="110"/><rect x="463" y="425" width="30" height="175"/><rect x="498" y="500" width="46" height="100"/><rect x="549" y="468" width="34" height="132"/><rect x="588" y="520" width="44" height="80"/><rect x="637" y="545" width="30" height="55"/></g>
+        <use href="#bricks" class="w"/>
+        <use href="#bricks" fill="url(#hatch0)" stroke="#090b10"/>
+        <path class="si" stroke-width="4" d="M110 600H700"/>
+        <g class="i"><rect x="210" y="615" width="380" height="3"/><rect x="226" y="627" width="348" height="3"/><rect x="242" y="639" width="316" height="3"/><rect x="258" y="651" width="284" height="3"/><rect x="274" y="663" width="252" height="3"/><rect x="290" y="675" width="220" height="3"/><rect x="306" y="687" width="188" height="3"/></g>
+        <clipPath id="c1v"><rect x="450" y="250" width="220" height="300"/></clipPath>
+        <g clip-path="url(#c1v)">
+          <rect x="450" y="250" width="220" height="300" class="k"/>
+          <circle cx="390" cy="355" r="215" fill="url(#dots1)"/>
+          <g clip-path="url(#c1s)"><circle cx="545" cy="505" r="215" fill="url(#shade1)"/></g>
+          <use href="#bricks" class="k"/><use href="#bricks" fill="url(#hatch1)" stroke="#fafafc"/>
+        </g>
+        <rect x="450" y="250" width="220" height="300" class="sk" stroke-width="1.6"/>
+        <rect x="628" y="242" width="42" height="8" class="cr"/>
+        <text x="450" y="238" class="mono k" font-size="15">X 450 / Y 250</text>
+        <use href="#star" class="i" transform="translate(250 150)"/>
+        <use href="#star" class="k" transform="translate(615 170) scale(.7)"/>
+        <use href="#star" class="i" transform="translate(185 330) scale(.4)"/>
+        <g class="k"><rect x="700" y="470" width="50" height="3"/><rect x="700" y="479" width="28" height="3"/><rect x="700" y="488" width="62" height="3"/><rect x="700" y="497" width="18" height="3"/><rect x="700" y="506" width="44" height="3"/><rect x="700" y="515" width="60" height="3"/><rect x="700" y="524" width="24" height="3"/><rect x="700" y="533" width="40" height="3"/><rect x="700" y="542" width="56" height="3"/></g>
+      </svg>
+      <figcaption>FIG. 01</figcaption><span class="count">[ 01 / 50 ]</span>
+    </figure>
+  </section>
+
+  <!-- ========== 06 四道：点一行，海报对应格子反白 ========== -->
+  <section class="slide" id="s6" data-ch="1" data-word="WAYS">
+    <div class="sheet">
+      <div class="edition"><b>PHILOSOPHY</b>哲学篇 · 现代与王道 · 个人戏称</div>
+      <h2>这算哪一路？</h2>
+      <div class="modules" id="ways">
+        <button><b>01</b><span>王道　沿用成熟约定</span><em>迁移工具</em></button>
+        <button><b>02</b><span>霸道　自定规矩，自己养</span><em>自研框架</em></button>
+        <button><b>03</b><span>邪道　走条近路</span><em>未公开行为</em></button>
+        <button><b>04</b><span>外道　把代价留给下一位</span><em>复制一份</em></button>
+      </div>
+      <p class="say">你有走霸道的野心，有没有维护霸道的实力？</p>
+      <p class="hint">点一路投票 · 再点取消</p>
+    </div>
+    <figure class="plate">
+      <svg viewBox="0 0 800 800" aria-hidden="true" class="ways" id="waysArt">
+        <text x="130" y="100" class="mono k" font-size="16">FIG_06 / WANG · BA · XIE · WAI</text>
+        <g class="way"><rect class="box" x="130" y="130" width="260" height="260"/><rect class="pos" x="170" y="175" width="180" height="175" fill="url(#dots0)"/><rect class="neg" x="170" y="175" width="180" height="175" fill="url(#dots1)"/><text x="146" y="160" class="mono" font-size="16">01 王道</text><text x="146" y="377" class="disp" font-size="18">ORTHODOX</text></g>
+        <g class="way"><rect class="box" x="410" y="130" width="260" height="260"/><rect class="pos i" x="450" y="175" width="180" height="175"/><rect class="neg w" x="450" y="175" width="180" height="175"/><text x="426" y="160" class="mono" font-size="16">02 霸道</text><text x="426" y="377" class="disp" font-size="18">DOMINION</text></g>
+        <g class="way"><rect class="box" x="130" y="410" width="260" height="260"/><rect class="pos" x="170" y="455" width="180" height="175" fill="url(#hatch0)"/><rect class="neg" x="170" y="455" width="180" height="175" fill="url(#hatch1)"/><text x="146" y="440" class="mono" font-size="16">03 邪道</text><text x="146" y="657" class="disp" font-size="18">SHORTCUT</text></g>
+        <g class="way"><rect class="box" x="410" y="410" width="260" height="260"/><g class="pos i"><rect x="450" y="460" width="60" height="40"/><rect x="530" y="500" width="34" height="58"/><rect x="470" y="560" width="48" height="26"/><rect x="585" y="470" width="40" height="22"/><rect x="580" y="580" width="44" height="44"/></g><g class="neg w"><rect x="450" y="460" width="60" height="40"/><rect x="530" y="500" width="34" height="58"/><rect x="470" y="560" width="48" height="26"/><rect x="585" y="470" width="40" height="22"/><rect x="580" y="580" width="44" height="44"/></g><text x="426" y="440" class="mono" font-size="16">04 外道</text><text x="426" y="657" class="disp" font-size="18">DEBT</text></g>
+        <path class="sk" stroke-width="1.6" d="M388 400h24M400 388v24"/>
+        <text x="126" y="768" class="disp i" font-size="96">FOUR WAYS</text>
+      </svg>
+      <figcaption>FIG. 06</figcaption><span class="count">[ 06 / 50 ]</span>
+    </figure>
+  </section>
+
+  <!-- ========== 18 六入口：点击前只有问题，点击后六线汇一处 ========== -->
+  <section class="slide" id="s18" data-ch="2" data-word="INVOICE">
+    <div class="sheet">
+      <div class="edition"><b>PRACTICE</b>实操篇 · 技术选型与业务边界 · 互动</div>
+      <h2>车场换了运营方，
+旧订单谁开票？</h2>
+      <p class="before">先听大家判断。六个入口都会碰到这张旧订单。</p>
+      <p class="later say">六个入口都追溯原交易，共用一处归属判断。</p>
+      <div class="actions"><button class="primary" data-act="reveal">揭晓项目约定 <span>→</span></button><button data-act="unreveal">重置</button></div>
+    </div>
+    <figure class="plate">
+      <svg viewBox="0 0 800 800" aria-hidden="true">
+        <text x="40" y="80" class="mono k" font-size="16">FIG_18 / SIX ENTRIES</text>
+        <g class="mono" font-size="22"><text x="62" y="148">人工红冲</text><text x="62" y="248">自动红冲</text><text x="62" y="348">失败重开</text><text x="62" y="448">开票回调</text><text x="62" y="548">定时重试</text><text x="62" y="648">重新开票</text></g>
+        <g class="k"><rect x="40" y="134" width="9" height="9"/><rect x="40" y="234" width="9" height="9"/><rect x="40" y="334" width="9" height="9"/><rect x="40" y="434" width="9" height="9"/><rect x="40" y="534" width="9" height="9"/><rect x="40" y="634" width="9" height="9"/></g>
+        <path class="wire" d="M200 140C370 140 370 390 520 390M200 240C370 240 370 390 520 390M200 340C370 340 370 390 520 390M200 440C370 440 370 390 520 390M200 540C370 540 370 390 520 390M200 640C370 640 370 390 520 390"/>
+        <rect x="536" y="286" width="240" height="240" fill="url(#hatch0)"/>
+        <rect x="520" y="270" width="240" height="240" class="resbox w" stroke="#090b10" stroke-width="1.4" stroke-dasharray="8 6"/>
+        <text x="640" y="450" text-anchor="middle" class="disp i pre" font-size="190">?</text>
+        <g class="post"><text x="548" y="372" class="w" font-size="54" font-weight="900">原交易</text><text x="548" y="436" class="w" font-size="54" font-weight="900">归属</text><text x="548" y="488" class="mono w" font-size="15">ONE RULE · 6 → 1</text></g>
+        <rect x="718" y="262" width="42" height="8" class="cr post"/>
+        <text x="36" y="770" class="disp i bigk" font-size="124">6 → 1</text>
+      </svg>
+      <figcaption>FIG. 18</figcaption><span class="count">[ 18 / 50 ]</span>
+    </figure>
+  </section>
+
+  <!-- ========== 27 蓝绿：分步推进；虚线 = 未部署，网点 = 待命，实色 = 接流量 ========== -->
+  <section class="slide" id="s27" data-ch="2" data-word="RELAY">
+    <div class="sheet">
+      <div class="edition"><b>DELIVERY</b>实操篇 · 交付与发布 · 互动</div>
+      <h2>蓝绿更新，怎么接力？</h2>
+      <div class="modules" id="steps">
+        <div><b>01</b><span>蓝接流量</span><em>v1.3</em></div>
+        <div><b>02</b><span>绿部署并验证</span><em>健康检查</em></div>
+        <div><b>03</b><span>新流量切绿</span><em>蓝不关</em></div>
+        <div><b>04</b><span>出问题，切回蓝</span><em>一步回退</em></div>
+      </div>
+      <p class="say" id="ask" style="visibility:hidden">要是新旧数据库结构不兼容呢？→ 回看 P23</p>
+      <div class="actions"><button class="primary" data-act="next">下一步 <span>→</span></button><button data-act="reset">重置</button></div>
+    </div>
+    <figure class="plate">
+      <svg viewBox="0 0 800 800" aria-hidden="true" id="relayArt">
+        <text x="40" y="120" class="mono k" font-size="16">FIG_27 / BLUE · GREEN</text>
+        <rect x="40" y="355" width="130" height="90" class="i"/>
+        <text x="105" y="407" text-anchor="middle" class="mono w" font-size="18">TRAFFIC</text>
+        <path class="wire wb" d="M170 400C240 400 240 260 310 260"/>
+        <path class="wire wg" d="M170 400C240 400 240 540 310 540"/>
+        <circle r="6" class="k pulse pb" style="offset-path:path('M170 400C240 400 240 260 310 260')"/>
+        <circle r="6" class="i pulse pg" style="offset-path:path('M170 400C240 400 240 540 310 540')"/>
+        <g class="lane blue" id="lb"><rect class="box" x="310" y="190" width="430" height="140"/><rect class="tex" x="310" y="190" width="430" height="140" fill="url(#dotsK)"/><text x="340" y="252" font-size="40" font-weight="800">蓝 BLUE</text><text x="340" y="300" class="mono" font-size="18" id="tb">v1.3 · LIVE</text></g>
+        <g class="lane green" id="lg"><rect class="box" x="310" y="470" width="430" height="140"/><rect class="tex" x="310" y="470" width="430" height="140" fill="url(#dots0)"/><text x="340" y="532" font-size="40" font-weight="800">绿 GREEN</text><text x="340" y="580" class="mono" font-size="18" id="tg">— · 未部署</text></g>
+        <g id="rb"><rect x="698" y="182" width="42" height="8" class="cr"/><text x="740" y="172" text-anchor="end" class="mono" font-size="15">ROLLBACK</text></g>
+        <path class="si" d="M298 660h24M310 648v24M728 660h24M740 648v24"/>
+        <text x="748" y="770" text-anchor="end" class="disp i" font-size="128">RELAY</text>
+      </svg>
+      <figcaption>FIG. 27</figcaption><span class="count">[ 27 / 50 ]</span>
+    </figure>
+  </section>
+
+  <!-- ========== 37 揭晓：先列原因，讲师停顿，再整块亮出一个词 ========== -->
+  <section class="slide" id="s37" data-ch="4" data-word="PROOF">
+    <div class="sheet">
+      <div class="edition"><b>VERIFY</b>验证篇 · 凭什么敢上线 · 揭晓</div>
+      <h2>人类也会犯错。
+凭什么让人改生产系统？</h2>
+      <ul class="tags"><li>遗忘</li><li>误解</li><li>Bug</li><li>能力边界</li></ul>
+      <p class="later say">人定义目标和边界，系统给出验证证据，团队掌握回退路径。</p>
+      <div class="actions before"><button class="primary" data-act="reveal">揭晓 <span>→</span></button></div>
+      <p class="hint before">讲师停三秒再点</p>
+      <div class="actions later"><button data-act="unreveal">重置</button></div>
+    </div>
+    <figure class="plate">
+      <svg viewBox="0 0 800 800" aria-hidden="true">
+        <g class="pre">
+          <text x="110" y="100" class="mono k" font-size="16">FIG_37 / HUMAN ERROR</text>
+          <text x="400" y="640" text-anchor="middle" class="disp" font-size="640" fill="url(#shade0)">?</text>
+          <g class="mono" font-size="16"><text x="110" y="200">FORGET</text><text x="600" y="200">MISREAD</text><text x="110" y="700">BUG</text><text x="600" y="700">LIMIT</text></g>
+          <path class="si" d="M98 160h24M110 148v24M678 160h24M690 148v24M98 730h24M110 718v24M678 730h24M690 718v24"/>
+        </g>
+        <g class="post">
+          <rect x="60" y="100" width="680" height="600" class="k"/>
+          <rect x="60" y="630" width="680" height="70" fill="url(#dots1)"/>
+          <rect x="680" y="92" width="60" height="10" class="cr"/>
+          <text x="110" y="200" class="mono w" font-size="16">FIG_37 / ANSWER</text>
+          <text x="104" y="420" class="w" font-size="156" font-weight="900">工程化</text>
+          <text x="108" y="520" class="disp w" font-size="74">ENGINEERING</text>
+          <text x="110" y="590" class="mono w" font-size="20">GOAL · EVIDENCE · ROLLBACK</text>
+        </g>
+      </svg>
+      <figcaption>FIG. 37</figcaption><span class="count">[ 37 / 50 ]</span>
+    </figure>
+  </section>
+
+  <!-- ========== 50 收尾：一句话，不放按钮 ========== -->
+  <section class="slide" id="s50" data-ch="5" data-word="SLEEP">
+    <div class="sheet">
+      <div class="edition"><b>EPILOGUE</b>终章 · 什么时候该睡觉</div>
+      <h1>大睡是对的。</h1>
+      <p class="role">留好用例。等下一代模型来了，再试一次。</p>
+      <div class="alias">终章 · 什么时候该去睡觉</div>
+    </div>
+    <figure class="plate">
+      <svg viewBox="0 0 800 800" aria-hidden="true">
+        <text x="120" y="90" class="mono k" font-size="16">FIG_50 / GOOD NIGHT</text>
+        <mask id="m50"><rect width="800" height="800" fill="#000"/><circle cx="390" cy="320" r="210" fill="#fff"/><circle cx="475" cy="265" r="190" fill="#000"/></mask>
+        <g mask="url(#m50)"><rect x="150" y="80" width="480" height="480" fill="url(#fine0)"/><circle cx="320" cy="390" r="210" fill="url(#dots0)"/><circle cx="280" cy="430" r="150" fill="url(#shade0)"/></g>
+        <circle cx="390" cy="320" r="250" class="sm" stroke-dasharray="3 7"/>
+        <text x="560" y="350" class="disp i" font-size="92">Z</text><text x="632" y="268" class="disp i" font-size="62">Z</text><text x="684" y="206" class="disp k" font-size="42">z</text>
+        <use href="#star" class="i" transform="translate(180 170) scale(.45)"/>
+        <rect x="150" y="470" width="70" height="130" class="k"/>
+        <rect x="226" y="520" width="50" height="80" fill="url(#hatch0)" stroke="#090b10"/>
+        <rect x="282" y="545" width="38" height="55" fill="url(#hatch0)" stroke="#090b10"/>
+        <g class="si"><path stroke-width="3.5" d="M110 600H700"/><path d="M160 622H640" stroke-dasharray="40 12" stroke-width="2"/><path d="M200 640H600" stroke-dasharray="24 14" stroke-width="2"/><path d="M240 656H560" stroke-dasharray="14 14" stroke-width="2"/><path d="M280 670H520" stroke-dasharray="8 12" stroke-width="2"/><path d="M320 682H480" stroke-dasharray="4 10" stroke-width="2"/></g>
+        <text x="748" y="772" text-anchor="end" class="disp i" font-size="128">SLEEP.</text>
+      </svg>
+      <figcaption>FIG. 50</figcaption><span class="count">[ 50 / 50 ]</span>
+    </figure>
+  </section>
+
+  <nav class="ledger" id="ledger" aria-label="章节"></nav>
+</main>
+
+<footer class="foot">
+  <span>60 MIN · 50 PAGES · 6 CHAPTERS</span>
+  <nav><button data-act="prev">← 上一页</button><b id="pno">P 01 / 50</b><button data-act="next-page">下一页 →</button></nav>
+  <span class="live" id="clock">00:00 – 05:00</span>
+</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), slides=[...document.querySelectorAll('.slide')]
+const chapters=[
+  {p:1,m:'00:00 – 05:00',n:'序章',t:'我们在忙什么',s:'序'},
+  {p:5,m:'05:00 – 15:00',n:'哲学篇',t:'现代与王道',s:'哲'},
+  {p:12,m:'15:00 – 35:00',n:'实操篇',t:'重做一个项目',s:'实'},
+  {p:28,m:'35:00 – 48:00',n:'AI 篇',t:'把开发交给 AI',s:'AI'},
+  {p:37,m:'48:00 – 56:00',n:'验证篇',t:'凭什么敢上线',s:'验'},
+  {p:44,m:'56:00 – 60:00',n:'终章',t:'什么时候该睡觉',s:'终'}]
+const pad=n=>String(n).padStart(2,'0')
+let i=0
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n))
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i))
+  const s=slides[i], page=+s.id.slice(1), ch=+s.dataset.ch
+  $('#bleedNo').textContent=pad(page); $('#bleedWord').textContent=s.dataset.word
+  $('#pno').textContent=`P ${pad(page)} / 50`; $('#clock').textContent=chapters[ch].m
+  $('#ledger').innerHTML=chapters.map((c,k)=>`<button ${k===ch?'aria-current="true"':''} data-ch="${k}">${k===ch?`<b>${pad(page)}</b><span>${c.n}<small>${c.t}</small></span>`:`${pad(c.p)}<em>— ${c.s}</em>`}</button>`).join('')
+  history.replaceState(null,'','#'+page)
+}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)) show(i-1)
+})
+
+// 06 投票：列表和海报同步
+const ways=$('#ways'), art=$('#waysArt'), cells=[...art.querySelectorAll('.way')]
+ways.onclick=e=>{const b=e.target.closest('button');if(!b)return
+  const k=[...ways.children].indexOf(b), again=b.classList.contains('sel')
+  ;[...ways.children].forEach((x,j)=>{x.classList.toggle('sel',!again&&j===k);cells[j].classList.toggle('sel',!again&&j===k)})
+  ways.classList.toggle('pick',!again); art.classList.toggle('pick',!again)}
+
+// 27 蓝绿：每一步只改一处状态
+const lb=$('#lb'),lg=$('#lg'),ra=$('#relayArt'),rows=[...$('#steps').children]
+const steps=[
+  ()=>{lb.className.baseVal='lane blue live';lg.className.baseVal='lane green';ra.dataset.live='b';delete ra.dataset.rb;$('#tb').textContent='v1.3 · LIVE';$('#tg').textContent='— · 未部署'},
+  ()=>{lg.classList.add('up');$('#tg').textContent='v1.4 · 健康 · 无用户'},
+  ()=>{lb.classList.replace('live','up');lg.classList.replace('up','live');ra.dataset.live='g';$('#tb').textContent='v1.3 · 待命';$('#tg').textContent='v1.4 · LIVE'},
+  ()=>{lg.classList.replace('live','up');lb.classList.replace('up','live');ra.dataset.live='b';ra.dataset.rb='';$('#tb').textContent='v1.3 · LIVE';$('#tg').textContent='v1.4 · 待查'}]
+let k=0
+function stepTo(n){k=n;steps[k]();rows.forEach((r,j)=>r.className=j<k?'done':j===k?'cur':'');$('#ask').style.visibility=k===3?'visible':'hidden'}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-go],.ledger [data-ch]'); if(!t) return
+  const a=t.dataset.act, s=t.closest('.slide')
+  if(a==='reveal') s.classList.add('revealed')
+  if(a==='unreveal') s.classList.remove('revealed')
+  if(a==='next'&&k<steps.length-1) stepTo(k+1)
+  if(a==='reset') stepTo(0)
+  if(a==='prev') show(i-1)
+  if(a==='next-page'||t.dataset.go) show(i+1)
+  if(t.matches('.ledger [data-ch]')){const c=+t.dataset.ch, j=slides.findIndex(x=>+x.dataset.ch>=c); if(j>=0) show(j)}
+})
+stepTo(0)
+const start=slides.findIndex(s=>s.id==='s'+location.hash.slice(1))
+show(start<0?0:start)
+</script>
+</body>
+</html>
