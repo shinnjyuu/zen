@@ -2,9 +2,9 @@
 export const chapters = [
   { page: 1, minute: 0, name: '序章', title: '为什么聊现代' },
   { page: 4, minute: 5, name: '哲学篇', title: '现代与王道' },
-  { page: 10, minute: 14, name: '实操篇', title: '一套对 AI 友好的现代架构' },
-  { page: 22, minute: 35, name: 'AI 篇', title: '怎么带 AI 干活' },
-  { page: 31, minute: 52, name: '终章', title: '什么时候该睡觉' }
+  { page: 9, minute: 13, name: '实操篇', title: '一套对 AI 友好的现代架构' },
+  { page: 21, minute: 35, name: 'AI 篇', title: '怎么带 AI 干活' },
+  { page: 30, minute: 52, name: '终章', title: '什么时候该睡觉' }
 ]
 
 const quote = (title, caption) => ({ title, caption })
@@ -44,13 +44,7 @@ export const slides = [
     ['标杆 · 伊甸', '三站 · 四控制台 · 两端 · 两版', '门户 / Wiki / 管理站、桌面 / 移动、公版 / 企业版，术语唯一'],
     ['关键词映射', '说「改管理站」→ apps/admin/', '在 AGENTS.md 写死词到目录的映射，人和 AI 一秒对齐']
   ], '代号不唯一，开会鸡同鸭讲、AI 精准踩坑；拓扑写清楚，说一个词就直达代码。'),
-  rows('拥抱云：基建别自己造', [
-    ['基础触达', '短信 · 邮件', '成熟云服务现成可用，没必要自建维护'],
-    ['AI 基建', 'OCR · 知识库', '高频通用能力，能借成熟云服务就不重复造'],
-    ['云端构建', '云 Git 仓库 · CI/CD', '直接用云仓库免费跑构建、测试与自动发布，省去自养构建机']
-  ], '在合规边界内，尽量把基础设施交给云，把精力留给核心业务。'),
-
-  // 10-21 实操篇 · 一套对 AI 友好的现代架构
+  // 09-20 实操篇 · 一套对 AI 友好的现代架构
   rows('后端为什么选 Go？', [
     ['Java', '生态广、易上手', '基础内存占用大，过度封装对 AI 不友好'],
     ['Rust', '极致性能与内存', '编译慢、产物大，适合桌面端不适合 Web'],
