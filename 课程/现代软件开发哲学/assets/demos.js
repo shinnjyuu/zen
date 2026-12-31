@@ -62,34 +62,114 @@ const examples = {
       bar(stages[n], button(['启动新版','切换流量','回退旧版','重置演示'][n], (n+1)%4) + (n===1||n===2?reset():''))
   },
   fork(n) {
-    const customers = ['客户 A', '客户 B', '客户 C']
-    const copies = customers.map(c=>`<strong>${c} 分支 · 同步 1 次</strong>`).join('')
-    return `<div class="branches ${n?'joined':''}">
-      <div class="sources">${n?'<strong>统一主线 · EDITION 配置交付</strong>':copies}</div>
-      ${bus(3)}
-      <div class="destinations">${customers.map(c=>`<span>${c}</span>`).join('')}</div>
+    if (!n) {
+      return `<div class="diagram">
+        <div class="track-list">
+          <div class="track bad">
+            <header><span>魔方 · 主线 dev</span><span class="tag">原仓库</span></header>
+            <ul>
+              <li>修知识库组织树接口</li>
+              <li>调排序下拉位置</li>
+              <li>修 OCR 超时与上传</li>
+            </ul>
+          </div>
+          <div class="track bad">
+            <header><span>魔方 · 汕尾分支</span><span class="tag">复制交付</span></header>
+            <ul>
+              <li>同一批 Bug 再同步一遍</li>
+              <li>多条带日期生产分支</li>
+              <li>混着 10 个独有分叉改动</li>
+            </ul>
+          </div>
+          <div class="track bad">
+            <header><span>魔方 · 博弈分支</span><span class="tag">复制交付</span></header>
+            <ul>
+              <li>另养一套独立分支历史</li>
+              <li>每次发版人工比对差异</li>
+              <li>越改越不敢合并回主线</li>
+            </ul>
+          </div>
+        </div>
+        <div class="stat-banner">
+          <span>魔方前端 Git 实测：32 个差异提交里 <strong>22 个（68.75%）</strong> 是在重复打等价补丁</span>
+          <strong>修 1 处 → 操心 N 遍</strong>
+        </div>
+      </div>` +
+        bar('老做法：每交付一家就复制分支到处改，多来十家客户研发直接崩溃。', button('切到伊甸统一主线', 1))
+    }
+    return `<div class="diagram unified">
+      <div class="trunk">
+        <div>伊甸 · 统一主线（main）</div>
+        <span>1 套代码 → 1 次修复 → 1 份签名发行清单</span>
+      </div>
+      <div class="split-2">
+        <div class="track good">
+          <header><span>公版 SaaS</span><span class="tag">EDEN_EDITION=public</span></header>
+          <ul>
+            <li>云上共享实例，按租户隔离数据</li>
+            <li>主线打 Tag 自动测试并蓝绿上线</li>
+          </ul>
+        </div>
+        <div class="track good">
+          <header><span>企业版私有化</span><span class="tag">EDEN_EDITION=enterprise</span></header>
+          <ul>
+            <li>同一份镜像 Digest + 企业独立配置</li>
+            <li>客户端与服务端打包交付，按各自节奏升级</li>
+          </ul>
+        </div>
+      </div>
+      <div class="stat-banner good">
+        <span>现代做法：用配置和发行清单表达产品差异，彻底消灭复制分支</span>
+        <strong>0% 重复补丁</strong>
+      </div>
     </div>` +
-      bar(
-        n ? '现代做法：同一份代码主线，用公版 / 企业版配置区分，修一次全员升级。'
-          : '真实惨痛数据：客户分支 32 个提交里 22 个（68.75%）在打重复补丁。',
-        n ? reset('查看复制分支') : button('切到统一主线', 1)
-      )
+      bar('多交付一家客户，只多一份配置，不再多养一套代码。', reset('回看魔方分支'))
   },
   menus(n) {
-    const legacy = ['权限表算菜单', '动态加载组件', '代码过滤侧边栏']
-    const sites = ['/ 门户站', '/docs/ 文档站', '/admin/ 管理站']
-    return `<div class="branches ${n?'joined':''}">
-      <div class="sources">${n
-        ? '<strong>Nginx 路由分发 · 物理隔离</strong>'
-        : legacy.map(t=>`<strong>${t}</strong>`).join('')}</div>
-      ${bus(3)}
-      <div class="destinations">${sites.map(s=>`<span>${s}</span>`).join('')}</div>
+    if (!n) {
+      return `<div class="diagram">
+        <div class="onion">
+          <div class="onion-head">
+            <span>老平台（停车 / 魔方）：管理员与普通用户全挤在 1 个前端工程里</span>
+            <span>打开一个页面要闯 5 关</span>
+          </div>
+          <div class="pipe-5">
+            <div class="pipe-step"><b>① 查角色权限</b><span>无角色直接返回空菜单，超管靠特殊字段硬判</span></div>
+            <div class="pipe-step"><b>② 后端算菜单树</b><span>sys_permission 表里塞满前端 path / component</span></div>
+            <div class="pipe-step"><b>③ 动态扫组件</b><span>import.meta.glob 拼路径，大小写错一点就白屏</span></div>
+            <div class="pipe-step"><b>④ 运行时注路由</b><span>router.addRoute 动态挂页面，状态变了重算</span></div>
+            <div class="pipe-step"><b>⑤ 代码滤侧边栏</b><span>前端再写 filterSiderMenus 手工藏一层菜单</span></div>
+          </div>
+          <div class="onion-foot">结果：页面明明写好了却看不见，排错先查「这个人是谁」再剥 5 层洋葱——连开发自己都配不明白，AI 更是直接迷路。</div>
+        </div>
+      </div>` +
+        bar('老做法：让一张权限表去拼装整个产品界面，耦合越滚越重。', button('切到伊甸三站合一', 1))
+    }
+    return `<div class="diagram unified">
+      <div class="trunk">
+        <div>Nginx 同域路由分发（三站合一）</div>
+        <span>用户看到统一域名 · 工程上物理隔离</span>
+      </div>
+      <div class="site-grid">
+        <div class="site-card">
+          <header><span>门户站</span><code>/</code></header>
+          <p><code>apps/portal/</code> · 给访客与普通用户用。访问管理接口直接返回 404。</p>
+        </div>
+        <div class="site-card">
+          <header><span>文档站</span><code>/docs/</code></header>
+          <p><code>apps/wiki/</code> · VitePress 静态站。Nginx 按鉴权分发公开 / 开发者文档。</p>
+        </div>
+        <div class="site-card">
+          <header><span>管理站</span><code>/admin/</code></header>
+          <p><code>apps/admin/</code> · 管理员专属后台，独立登录态，不和用户页面搅在一起。</p>
+        </div>
+      </div>
+      <div class="stat-banner good">
+        <span>现代做法：路由写死在各自代码里，改管理站直奔 apps/admin/，AI 一秒定位</span>
+        <strong>物理隔离 · 零动态拼装</strong>
+      </div>
     </div>` +
-      bar(
-        n ? '现代做法：三个独立站点各干各的，普通用户与管理员天然物理隔离。'
-          : '老做法：所有角色挤在一个前端站里靠权限拼页面，页面不显示先查 5 层。',
-        n ? reset('查看老做法') : button('切到三站合一', 1)
-      )
+      bar('三站独立开发、同域分发：每个站只干自己的事，彻底告别权限拼菜单。', reset('回看 5 层拼菜单'))
   },
   replay(n) {
     const labels = ['启动真浏览器', '真实登录', '页面点点点', '生成 HTML 回放']

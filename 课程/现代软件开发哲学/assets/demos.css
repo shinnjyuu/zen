@@ -139,6 +139,88 @@
 .example .branches.joined .sources strong { color:white; justify-self:center; padding-inline:1.3em }
 @keyframes zen-ink { from{opacity:.1} to{opacity:1} }
 
+/* 大图解：多分支交付 vs 统一主线 & 5 层权限拼菜单 vs 三站合一 */
+.example .diagram { display:flex; flex-direction:column; justify-content:center; gap:.65em; text-align:left }
+.example .track-list { display:grid; grid-template-columns:repeat(3,1fr); gap:.55em }
+.example .track {
+  border:2px solid #808080;
+  background:#fff;
+  padding:.5em .6em;
+  display:flex;
+  flex-direction:column;
+  gap:.3em;
+  box-shadow:inset 1px 1px 0 #dfdfdf;
+}
+.example .track.bad { border-color:var(--bad); background:#fff6f5 }
+.example .track.good { border-color:var(--blue); background:#f2f6ff }
+.example .track header { display:flex; align-items:center; justify-content:space-between; gap:.3em; font-weight:bold; font-size:1.05em }
+.example .track.bad header { color:var(--bad) }
+.example .track.good header { color:var(--blue) }
+.example .track .tag { font:bold .76em Consolas,monospace; padding:.08em .38em; border:1px solid currentColor }
+.example .track ul { margin:0; padding-left:1.1em; font-size:.86em; line-height:1.45; color:#222 }
+.example .stat-banner {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.8em;
+  padding:.45em .75em;
+  font-size:.92em;
+  border:2px solid var(--bad);
+  background:#ffe8e6;
+  color:#7a0800;
+}
+.example .stat-banner.good { border-color:var(--good); background:#e6f6ee; color:#004d2d }
+.example .stat-banner strong { font-family:Consolas,monospace; font-size:1.08em }
+
+.example .unified { display:flex; flex-direction:column; align-items:stretch; gap:.45em; animation:zen-ink .35s }
+.example .trunk {
+  background:var(--blue);
+  color:#fff;
+  padding:.5em .8em;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6em;
+  font-weight:bold;
+}
+.example .trunk span { font:normal .86em Consolas,monospace; opacity:.95 }
+.example .split-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:.65em }
+
+.example .onion {
+  border:2px solid var(--bad);
+  background:#fff6f5;
+  padding:.55em .7em;
+  display:flex;
+  flex-direction:column;
+  gap:.55em;
+}
+.example .onion-head { display:flex; align-items:center; justify-content:space-between; font-weight:bold; color:var(--bad); font-size:.98em }
+.example .pipe-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:.4em }
+.example .pipe-step {
+  border:1px solid #c98;
+  background:#fff;
+  padding:.42em .45em;
+  display:flex;
+  flex-direction:column;
+  gap:.22em;
+}
+.example .pipe-step b { color:var(--bad); font-size:.9em }
+.example .pipe-step span { font-size:.78em; color:#333; line-height:1.35 }
+.example .onion-foot { font-size:.86em; color:#555; border-top:1px dashed #c98; padding-top:.38em }
+
+.example .site-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.55em }
+.example .site-card {
+  border:2px solid var(--blue);
+  background:#f4f8ff;
+  padding:.5em .6em;
+  display:flex;
+  flex-direction:column;
+  gap:.26em;
+}
+.example .site-card header { display:flex; align-items:center; justify-content:space-between; font-weight:bold; color:var(--blue); font-size:1.02em }
+.example .site-card code { font:bold .8em Consolas,monospace; background:#dce8ff; padding:.06em .32em; color:#000080 }
+.example .site-card p { margin:0; font-size:.84em; color:#222; line-height:1.4 }
+
 /* 验收和回归 */
 .example .reveal,.example .replay { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.6em }
 .example .reveal strong { color:var(--blue); font-size:3.3em; line-height:1.2; animation:zen-ink .2s }
@@ -171,6 +253,8 @@
   .example .lane .tower { display:none }
   .example .lane strong,.example .lane span:nth-child(3) { font-size:1em }
   .example .tests { font-size:.86em }
+  .example .track-list,.example .split-2,.example .site-grid,.example .pipe-5 { grid-template-columns:1fr }
+  .example .stat-banner,.example .trunk,.example .onion-head { flex-direction:column; align-items:flex-start }
 }
 @media (max-height:560px) and (orientation:landscape) {
   .example .lab { font-size:min(1em,3.4vh); --pane:7em }
