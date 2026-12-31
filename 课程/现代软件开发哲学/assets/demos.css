@@ -141,7 +141,7 @@
 
 /* 大图解：多分支交付 vs 统一主线 & 5 层权限拼菜单 vs 三站合一 */
 .example .diagram { display:flex; flex-direction:column; justify-content:center; gap:.65em; text-align:left }
-.example .track-list { display:grid; grid-template-columns:repeat(3,1fr); gap:.55em }
+.example .track-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55em }
 .example .track {
   border:2px solid #808080;
   background:#fff;
@@ -195,7 +195,7 @@
   gap:.55em;
 }
 .example .onion-head { display:flex; align-items:center; justify-content:space-between; font-weight:bold; color:var(--bad); font-size:.98em }
-.example .pipe-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:.4em }
+.example .pipe-5 { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.4em }
 .example .pipe-step {
   border:1px solid #c98;
   background:#fff;
@@ -208,7 +208,7 @@
 .example .pipe-step span { font-size:.78em; color:#333; line-height:1.35 }
 .example .onion-foot { font-size:.86em; color:#555; border-top:1px dashed #c98; padding-top:.38em }
 
-.example .site-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.55em }
+.example .site-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55em }
 .example .site-card {
   border:2px solid var(--blue);
   background:#f4f8ff;
@@ -220,6 +220,71 @@
 .example .site-card header { display:flex; align-items:center; justify-content:space-between; font-weight:bold; color:var(--blue); font-size:1.02em }
 .example .site-card code { font:bold .8em Consolas,monospace; background:#dce8ff; padding:.06em .32em; color:#000080 }
 .example .site-card p { margin:0; font-size:.84em; color:#222; line-height:1.4 }
+
+/* AI 工程化全流程全景图 */
+.example .pipe-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.42em }
+.example .lab button.stage-card {
+  border:2px solid #808080;
+  background:#fff;
+  padding:.48em .5em;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:.24em;
+  text-align:left;
+  cursor:pointer;
+  color:#111;
+  white-space:normal;
+  min-width:0;
+  width:100%;
+  box-sizing:border-box;
+  box-shadow:inset 1px 1px 0 #dfdfdf;
+}
+.example .lab button.stage-card:hover { border-color:var(--blue); background:#f5f8ff }
+.example .lab button.stage-card[aria-pressed=true] {
+  border-color:var(--blue);
+  background:var(--blue);
+  color:#fff;
+  box-shadow:none;
+}
+.example .stage-card .num { font:bold .78em Consolas,monospace; opacity:.85 }
+.example .stage-card strong { font-size:.96em; line-height:1.25 }
+.example .stage-card .who {
+  font:bold .74em Consolas,monospace;
+  padding:.05em .34em;
+  background:#e6eeff;
+  color:var(--blue);
+}
+.example .stage-card[aria-pressed=true] .who { background:#fff; color:var(--blue) }
+.example .stage-card .brief { font-size:.78em; line-height:1.35; opacity:.92 }
+.example .stage-detail {
+  border:2px solid var(--blue);
+  background:#f4f8ff;
+  padding:.55em .75em;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:.65em;
+  animation:zen-ink .25s;
+}
+.example .stage-detail div { display:flex; flex-direction:column; gap:.16em }
+.example .stage-detail b { color:var(--blue); font-size:.82em }
+.example .stage-detail span { font-size:.86em; color:#111; line-height:1.4 }
+.example .role-bar {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:.55em;
+}
+.example .role-box {
+  border:2px solid var(--blue);
+  background:#f4f8ff;
+  padding:.42em .65em;
+  font-size:.86em;
+  line-height:1.4;
+}
+.example .role-box.ai { border-color:var(--good); background:#eaf7f0 }
+.example .role-box b { color:var(--blue); margin-right:.4em }
+.example .role-box.ai b { color:var(--good) }
 
 /* 验收和回归 */
 .example .reveal,.example .replay { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.6em }
@@ -253,7 +318,7 @@
   .example .lane .tower { display:none }
   .example .lane strong,.example .lane span:nth-child(3) { font-size:1em }
   .example .tests { font-size:.86em }
-  .example .track-list,.example .split-2,.example .site-grid,.example .pipe-5 { grid-template-columns:1fr }
+  .example .track-list,.example .split-2,.example .site-grid,.example .pipe-5,.example .pipe-cards,.example .stage-detail,.example .role-bar { grid-template-columns:1fr }
   .example .stat-banner,.example .trunk,.example .onion-head { flex-direction:column; align-items:flex-start }
 }
 @media (max-height:560px) and (orientation:landscape) {

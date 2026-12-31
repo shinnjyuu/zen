@@ -190,6 +190,70 @@ const examples = {
         button(n===4?'重新回放':n?'下一步':'开始实机测试', n===4?1:n+1) + (n?reset():'')
       )
   },
+  pipeline(n) {
+    const stages = [
+      {
+        num: '01 / 05', title: '定架构 · 立规矩', who: '人主导',
+        brief: 'Go+React 单体、Monorepo、三站合一、.env 与自动迁移',
+        tool: 'AGENTS.md + 项目拓扑 + 现代极简架构',
+        output: '仓库自带说明书，零村规、零黑盒配置',
+        why: '先把地基打成「王道」，从源头压低后续每一步的 AI 幻觉。'
+      },
+      {
+        num: '02 / 05', title: '聊需求 · 出原型', who: '人 + Gemini / Claude',
+        brief: 'Gemini 理清方案边界，高要求视觉交 Claude 出原型',
+        tool: 'Gemini（定方案）+ Claude（前端美术原型）',
+        output: '明确的需求目标、技术选型与验收标准',
+        why: '只讲需求与选型，少去微观指导实现，给模型留出发挥空间。'
+      },
+      {
+        num: '03 / 05', title: '异步闭嘴施工', who: 'Gemini 骑着 GPT',
+        brief: 'codex-castor 异步派单，GPT 跨文件改代码补单测',
+        tool: 'codex-castor + GPT 6.3 + 单元测试',
+        output: '完整代码变更 + 自动化单测通过',
+        why: '性格互补、原生异步省 Token，溢出的 OpenAI 额度留给下一步测试。'
+      },
+      {
+        num: '04 / 05', title: '真机端到端验收', who: 'Midscene E2E',
+        brief: '起真实浏览器登录点点点，输出 HTML 回放报告',
+        tool: 'Midscene（视觉驱动 E2E，复用溢出 GPT 订阅）',
+        output: '每步带截图的可视化 HTML 回放报告',
+        why: '不逐行审代码，像医学看临床疗效一样拿实机验收结果说话。'
+      },
+      {
+        num: '05 / 05', title: '自动发布 · 运维', who: 'CI/CD + AI + Skill',
+        brief: 'Git Tag 自动构建蓝绿切流，服务器排障交给 AI',
+        tool: 'GitHub Actions / 蓝绿 Updater / 运维 Skill + 备份',
+        output: '不停机上线 + 健康检查通过 + 可随时回退',
+        why: 'AI 玩 Linux 如鱼得水，人守住备份与回退底线，高频操作沉淀为 Skill。'
+      }
+    ]
+    const cards = stages.map((s, i) => `<button type="button" class="stage-card" data-step="${i+1}" aria-pressed="${n===i+1}">
+      <span class="num">${s.num}</span>
+      <strong>${s.title}</strong>
+      <span class="who">${s.who}</span>
+      <span class="brief">${s.brief}</span>
+    </button>`).join('')
+    const detail = n > 0 && n <= stages.length
+      ? `<div class="stage-detail">
+          <div><b>核心工具与角色</b><span>${stages[n-1].tool}</span></div>
+          <div><b>阶段交付证据</b><span>${stages[n-1].output}</span></div>
+          <div><b>为什么这么设计</b><span>${stages[n-1].why}</span></div>
+        </div>`
+      : `<div class="role-bar">
+          <div class="role-box"><b>人负责：</b>定架构（王道） · 定需求边界 · 设验收标准 · 遇「抽奖时间」止损</div>
+          <div class="role-box ai"><b>AI 负责：</b>读 AGENTS.md 施工 · Midscene 真机回放 · CI/CD 发版与 Linux 运维</div>
+        </div>`
+    return `<div class="diagram">
+      <div class="pipe-cards">${cards}</div>
+      ${detail}
+    </div>` +
+      bar(
+        n ? `第 ${n} 步 · ${stages[n-1].title}（点其他卡片或继续下一步）`
+          : 'AI 编程，就像把流水线搭好了，剩下的就是等业务自己长出来。（点击任意卡片可拆解）',
+        button(n===5 ? '回到全景' : n ? '下一步' : '逐步拆解', (n+1)%6) + (n ? reset('全景总览') : '')
+      )
+  },
   lottery(n) {
     const tests = [['功能 A', '核心逻辑报错'], ['边界 B', '修完 A 后回归坏了'], ['旧流程 C', '再修又冒出新 Bug']]
     return `<div class="tests">${tests.map(([test,error],i)=>`<div>
